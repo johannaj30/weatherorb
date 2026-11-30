@@ -39,7 +39,7 @@ h2{margin:0 0 10px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercas
 .hr small,.m{color:var(--mute);font-size:.85rem}
 .hr b{font-size:1.05rem;margin-right:6px}
 .hr .r{text-align:right;font-size:.85rem;color:var(--mute);line-height:1.2}
-.d{display:grid;grid-template-columns:52px 30px 1fr;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.d{display:grid;grid-template-columns:76px 30px 1fr;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
 .d:first-of-type{border-top:0}
 .rng{display:grid;grid-template-columns:34px 1fr 34px;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
 .rng em{font-style:normal;color:var(--mute);text-align:right}
@@ -47,6 +47,7 @@ h2{margin:0 0 10px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercas
 .track i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--bar)}
 .pop{display:block;font-size:.72rem;color:var(--accent)}
 .r .pop{display:inline;font-size:.85rem;font-weight:600}
+.card h2:not(:first-child){margin-top:18px}
 .foot{text-align:center;color:var(--mute);font-size:.8rem}
 .foot a{color:inherit}
 .msg{text-align:center;color:var(--mute);padding:24px 0}
@@ -65,6 +66,7 @@ h2{margin:0 0 10px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercas
   <section id="view" hidden>
     <div class="card now">
       <div class="place" id="place"></div>
+      <div class="m" id="pnote" hidden></div>
       <div class="big"><span id="temp"></span><small id="unit"></small></div>
       <div class="cond" id="cond"></div>
       <div class="stats">
@@ -77,9 +79,11 @@ h2{margin:0 0 10px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercas
     <div class="tabs" role="tablist" aria-label="Forecast">
       <button type="button" role="tab" id="tab-hourly" data-tab="hourly" aria-selected="true" aria-controls="hourly">Hourly</button>
       <button type="button" role="tab" id="tab-daily" data-tab="daily" aria-selected="false" aria-controls="daily" tabindex="-1">10-day</button>
+      <button type="button" role="tab" id="tab-history" data-tab="history" aria-selected="false" aria-controls="history" tabindex="-1">History</button>
     </div>
     <div class="card" id="hourly" role="tabpanel" aria-labelledby="tab-hourly"></div>
     <div class="card" id="daily" role="tabpanel" aria-labelledby="tab-daily" hidden></div>
+    <div class="card" id="history" role="tabpanel" aria-labelledby="tab-history" hidden></div>
   </section>
   <div class="foot">
     <button class="btn" id="units" type="button"></button>
@@ -113,17 +117,17 @@ const hour=iso=>new Date(iso).toLocaleTimeString([], {hour:'numeric'});
 function show(text){$('msg').textContent=text; $('msg').hidden=!text; if(text) $('view').hidden=true;}
 
 async function load(p){
-  place=p; store.set('place',p);
+  place=p; store.set('place',p); $('pnote').hidden=true;
   const mine=++seq;
   $('hits').hidden=true;
   show('Loading the forecast…');
   const u=new URL('https://api.open-meteo.com/v1/forecast');
   u.search=new URLSearchParams({
-    latitude:p.lat,longitude:p.lon,timezone:'auto',forecast_days:10,
+    latitude:p.lat,longitude:p.lon,timezone:'auto',forecast_days:10,past_days:2,precipitation_unit:metric?'mm':'inch',
     temperature_unit:metric?'celsius':'fahrenheit',wind_speed_unit:metric?'kmh':'mph',
     current:'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m',
-    hourly:'temperature_2m,weather_code,precipitation_probability,wind_speed_10m',
-    daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset'
+    hourly:'temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m',
+    daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset'
   });
   let d;
   try{
@@ -141,39 +145,61 @@ async function load(p){
 }
 
 function render(p,d){
-  const c=d.current, [label,icon]=wx(c.weather_code), t=metric?'°C':'°F';
+  const c=d.current, [label,icon]=wx(c.weather_code), D=d.daily, H=d.hourly;
+  const today=c.time.slice(0,10), pu=metric?' mm':' in', wu=metric?' km/h':' mph';
+  let t0=D.time.indexOf(today); if(t0<0) t0=0;
+  const amt=v=>v>=0.005?(metric?v.toFixed(1):v.toFixed(2))+pu:'';
+  const rel=day=>D.time.indexOf(day)-t0;
+  const stamp=day=>new Date(day+'T12:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
   $('place').textContent=p.name;
-  $('temp').textContent=Math.round(c.temperature_2m)+'°'; $('unit').textContent=t.slice(1);
+  $('temp').textContent=Math.round(c.temperature_2m)+'°'; $('unit').textContent=metric?'C':'F';
   $('cond').textContent=icon+' '+label;
   $('feels').textContent=deg(c.apparent_temperature);
   $('hum').textContent=Math.round(c.relative_humidity_2m)+'%';
-  $('wind').textContent=Math.round(c.wind_speed_10m)+(metric?' km/h ':' mph ')+dirOf(c.wind_direction_10m);
-  $('sun').textContent=clock(d.daily.sunrise[0])+' / '+clock(d.daily.sunset[0]);
-  /* hourly: the next 48 hours as a list, grouped by day */
-  const H=d.hourly, now=c.time.slice(0,13), today=c.time.slice(0,10), tomorrow=d.daily.time[1];
-  let i=H.time.findIndex(x=>x.slice(0,13)>=now); if(i<0) i=0;
-  let prev='', rows='';
-  for(let k=i;k<Math.min(i+48,H.time.length);k++){
-    const x=H.time[k], day=x.slice(0,10);
-    if(day!==prev){
-      prev=day;
-      rows+='<div class="day">'+(day===today?'Today':day===tomorrow?'Tomorrow':esc(new Date(day+'T12:00').toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'})))+'</div>';
+  $('wind').textContent=Math.round(c.wind_speed_10m)+wu+' '+dirOf(c.wind_direction_10m);
+  $('sun').textContent=clock(D.sunrise[t0])+' / '+clock(D.sunset[t0]);
+
+  let i=H.time.findIndex(x=>x.slice(0,13)>=c.time.slice(0,13)); if(i<0) i=0;
+  const hrow=(k,now,past)=>{
+    const [lab,ic]=wx(H.weather_code[k]), pr=H.precipitation_probability[k], mm=amt(H.precipitation[k]||0);
+    const right=(past?(mm?'<span class="pop">'+mm+'</span> ':''):(pr>=20?'<span class="pop">'+pr+'%</span> ':''))+Math.round(H.wind_speed_10m[k])+wu;
+    return '<div class="hr"><span>'+(now?'Now':hour(H.time[k]))+'</span><span style="font-size:1.4rem">'+ic+'</span>'+
+      '<span><b>'+deg(H.temperature_2m[k])+'</b><small>'+esc(lab)+'</small></span><span class="r">'+right+'</span></div>';
+  };
+  const hours=(from,to,past)=>{
+    let prev='', rows='';
+    for(let k=from;k<to&&k<H.time.length;k++){
+      const day=H.time[k].slice(0,10), n=rel(day);
+      if(day!==prev){
+        prev=day;
+        rows+='<div class="day">'+esc(past?(n===0?'Today so far':(n===-1?'Yesterday':'2 days ago')+' · '+stamp(day)):
+          n===0?'Today':n===1?'Tomorrow':new Date(day+'T12:00').toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'}))+'</div>';
+      }
+      rows+=hrow(k,!past&&k===from,past);
     }
-    const pr=H.precipitation_probability[k], [lab,ic]=wx(H.weather_code[k]);
-    rows+='<div class="hr"><span>'+(k===i?'Now':hour(x))+'</span><span style="font-size:1.4rem">'+ic+'</span>'+
-      '<span><b>'+deg(H.temperature_2m[k])+'</b><small>'+esc(lab)+'</small></span>'+
-      '<span class="r">'+(pr>=20?'<span class="pop">'+pr+'%</span> ':'')+Math.round(H.wind_speed_10m[k])+(metric?' km/h':' mph')+'</span></div>';
-  }
-  $('hourly').innerHTML=rows;
-  /* daily: a bar showing each day's range against the whole period's range */
-  const D=d.daily, lo=Math.min(...D.temperature_2m_min), hi=Math.max(...D.temperature_2m_max), span=Math.max(hi-lo,1);
-  $('daily').innerHTML=D.time.map((x,k)=>{
+    return rows;
+  };
+  const drow=(k,lo,span,past)=>{
     const a=(D.temperature_2m_min[k]-lo)/span*100, b=(D.temperature_2m_max[k]-lo)/span*100, pr=D.precipitation_probability_max[k];
-    const day=k===0?'Today':new Date(x+'T12:00').toLocaleDateString([], {weekday:'short'});
+    const n=k-t0, day=past?(n===-1?'Yesterday':'2 days ago'):n===0?'Today':new Date(D.time[k]+'T12:00').toLocaleDateString([], {weekday:'short'});
+    const note=past?(amt(D.precipitation_sum[k]||0)?amt(D.precipitation_sum[k])+' precip':''):(pr>=20?pr+'% precip':'');
     return '<div class="d"><span>'+esc(day)+'</span><span title="'+esc(wx(D.weather_code[k])[0])+'">'+wx(D.weather_code[k])[1]+'</span>'+
       '<div class="rng"><em>'+deg(D.temperature_2m_min[k])+'</em><div><div class="track"><i style="left:'+a.toFixed(1)+'%;right:'+(100-b).toFixed(1)+'%"></i></div>'+
-      (pr>=20?'<span class="pop">'+pr+'% precip</span>':'')+'</div><span>'+deg(D.temperature_2m_max[k])+'</span></div></div>';
-  }).join('');
+      (note?'<span class="pop">'+note+'</span>':'')+'</div><span>'+deg(D.temperature_2m_max[k])+'</span></div></div>';
+  };
+  const range=(from,to)=>{
+    const lo=Math.min(...D.temperature_2m_min.slice(from,to)), hi=Math.max(...D.temperature_2m_max.slice(from,to));
+    return [lo,Math.max(hi-lo,1)];
+  };
+  $('hourly').innerHTML=hours(i,i+48,false);
+  let [lo,span]=range(t0,t0+10), rows='';
+  for(let k=t0;k<Math.min(t0+10,D.time.length);k++) rows+=drow(k,lo,span,false);
+  $('daily').innerHTML=rows;
+  if(t0>0){
+    [lo,span]=range(0,t0); rows='';
+    for(let k=0;k<t0;k++) rows+=drow(k,lo,span,true);
+    $('history').innerHTML='<h2>Daily summary</h2>'+rows+'<h2>Hour by hour</h2>'+hours(Math.max(0,i-48),i,true);
+  }else $('history').innerHTML='<div class="msg">No history is available for this place.</div>';
   $('view').hidden=false;
 }
 
@@ -193,32 +219,62 @@ async function search(text){
 const label=x=>[x.name,x.admin1,x.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');
 const pick=x=>({name:label(x),lat:x.latitude,lon:x.longitude});
 
+/* Town and state from the device's fresh coordinates. Two free services are tried in turn. */
+const NAMERS=[
+  async(la,lo)=>{
+    const r=await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en&latitude='+la+'&longitude='+lo);
+    if(!r.ok) throw new Error('BigDataCloud '+r.status);
+    const g=await r.json(); return [g.city||g.locality,g.principalSubdivision];
+  },
+  async(la,lo)=>{
+    const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&addressdetails=1&accept-language=en&lat='+la+'&lon='+lo);
+    if(!r.ok) throw new Error('OpenStreetMap '+r.status);
+    const a=(await r.json()).address||{};
+    return [a.city||a.town||a.village||a.hamlet||a.municipality||a.suburb||a.county,a.state||a.province||a.region];
+  }
+];
+async function nameIt(p){
+  let why='';
+  for(const f of NAMERS){
+    try{
+      const name=(await f(p.lat,p.lon)).filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');
+      if(name){
+        if(place===p){p.name=name; store.set('place',p); $('place').textContent=name;}
+        return;
+      }
+      why=why||'no town found';
+    }catch(e){console.error(e); why=why||((e&&e.message)||String(e));}
+  }
+  if(place===p){$('pnote').textContent='Could not look up the town name ('+why+').'; $('pnote').hidden=false;}
+}
 function locate(){
   if(!navigator.geolocation){load(place||DEFAULT); return;}
   show('Finding your location…');
   navigator.geolocation.getCurrentPosition(
-    pos=>load({name:'Your location',lat:+pos.coords.latitude.toFixed(3),lon:+pos.coords.longitude.toFixed(3)}),
+    pos=>{const p={name:'Your location',lat:+pos.coords.latitude.toFixed(3),lon:+pos.coords.longitude.toFixed(3),gps:true}; load(p); nameIt(p);},
     ()=>load(place||DEFAULT),
     {timeout:8000,maximumAge:600000});
 }
 
+const TABS=['hourly','daily','history'];
 function tab(name){
   for(const b of document.querySelectorAll('.tabs button')){const on=b.dataset.tab===name; b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1;}
-  $('hourly').hidden=name!=='hourly'; $('daily').hidden=name!=='daily';
+  for(const t of TABS) $(t).hidden=t!==name;
   store.set('tab',name);
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) tab(b.dataset.tab);});
 document.querySelector('.tabs').addEventListener('keydown',e=>{
   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
-  const name=e.key==='ArrowRight'?'daily':'hourly'; tab(name); $('tab-'+name).focus();
+  const cur=TABS.findIndex(t=>!$(t).hidden), name=TABS[(cur+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length];
+  tab(name); $('tab-'+name).focus();
 });
-tab(store.get('tab')==='daily'?'daily':'hourly');
+tab(TABS.includes(store.get('tab'))?store.get('tab'):'hourly');
 function unitLabel(){$('units').textContent=metric?'Switch to °F':'Switch to °C';}
 $('f').addEventListener('submit',e=>{e.preventDefault(); const v=$('q').value.trim(); if(v) search(v);});
 $('loc').addEventListener('click',locate);
 $('units').addEventListener('click',()=>{metric=!metric; store.set('metric',metric); unitLabel(); load(place||DEFAULT);});
 unitLabel();
-if(place) load(place); else locate();
+if(place&&!place.gps&&place.name!=='Your location') load(place); else locate();   /* a located place is refreshed from the device each time */
 })();
 </script>
 </body>
