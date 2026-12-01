@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Local Weather</title>
 <meta name="theme-color" content="#1b6ec2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Weather">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{--bg:#eaf2fb;--card:#fff;--ink:#12263a;--mute:#5b6f85;--line:#d6e1ee;--accent:#1b6ec2;--bar:#f0a73a}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1722;--card:#15232f;--ink:#e8eff6;--mute:#93a7ba;--line:#26384a;--accent:#5aa2ff;--bar:#e0a040}}
@@ -48,6 +55,8 @@ h2{margin:0 0 10px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercas
 .pop{display:block;font-size:.72rem;color:var(--accent)}
 .r .pop{display:inline;font-size:.85rem;font-weight:600}
 .card h2:not(:first-child){margin-top:18px}
+.auto{display:inline-flex;align-items:center;gap:8px;margin:0 6px 10px;font-size:.9rem}
+.auto select{height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:0 10px;font:inherit}
 .foot{text-align:center;color:var(--mute);font-size:.8rem}
 .foot a{color:inherit}
 .msg{text-align:center;color:var(--mute);padding:24px 0}
@@ -86,6 +95,13 @@ h2{margin:0 0 10px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercas
     <div class="card" id="history" role="tabpanel" aria-labelledby="tab-history" hidden></div>
   </section>
   <div class="foot">
+    <p id="upd" role="status"></p>
+    <label class="auto">Auto-refresh
+      <select id="auto" aria-label="Auto-refresh interval">
+        <option value="0">Off</option><option value="1">Every 1 min</option><option value="5">Every 5 min</option>
+        <option value="10">Every 10 min</option><option value="15">Every 15 min</option><option value="30">Every 30 min</option>
+      </select>
+    </label>
     <button class="btn" id="units" type="button"></button>
     <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a></p>
   </div>
@@ -116,11 +132,14 @@ const hour=iso=>new Date(iso).toLocaleTimeString([], {hour:'numeric'});
 
 function show(text){$('msg').textContent=text; $('msg').hidden=!text; if(text) $('view').hidden=true;}
 
-async function load(p){
-  place=p; store.set('place',p); $('pnote').hidden=true;
+let last=0, lastText='', timer=null, interval=store.get('interval');
+if(![0,1,5,10,15,30].includes(interval)) interval=5;
+const nowText=()=>new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+/* quiet = a background refresh: keep what is on screen, do not flash the loading message */
+async function doLoad(p,quiet){
+  place=p; store.set('place',p);
   const mine=++seq;
-  $('hits').hidden=true;
-  show('Loading the forecast…');
+  if(!quiet){ $('pnote').hidden=true; $('hits').hidden=true; show('Loading the forecast…'); }
   const u=new URL('https://api.open-meteo.com/v1/forecast');
   u.search=new URLSearchParams({
     latitude:p.lat,longitude:p.lon,timezone:'auto',forecast_days:10,past_days:2,precipitation_unit:metric?'mm':'inch',
@@ -129,6 +148,7 @@ async function load(p){
     hourly:'temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m',
     daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset'
   });
+  const key=p.lat+','+p.lon+','+(metric?'c':'f');
   let d;
   try{
     const r=await fetch(u);
@@ -136,13 +156,36 @@ async function load(p){
     d=await r.json();
   }catch(e){
     console.error(e);
-    if(mine===seq) show('Could not reach the weather service ('+((e&&e.message)||e)+'). Check your connection and try again.');
+    if(mine!==seq) return;
+    if(quiet&&last) $('upd').textContent='Could not refresh at '+nowText()+'. Still showing the forecast from '+lastText+'.';
+    else{
+      const c=store.get('cache');   /* no connection: fall back to the last forecast saved on this device */
+      if(c&&c.key===key&&c.d){
+        try{ render(p,c.d); show(''); $('upd').textContent='No connection. Showing the forecast saved at '+c.text+'.'; return; }catch(_){}
+      }
+      show('Could not reach the weather service ('+((e&&e.message)||e)+'). Check your connection and try again.');
+    }
     return;
   }
   if(mine!==seq) return;
-  try{ render(p,d); show(''); }
-  catch(e){ console.error(e); show('Got the forecast but could not display it ('+((e&&e.message)||e)+').'); }
+  const y=window.scrollY;
+  try{
+    render(p,d); show('');
+    last=Date.now(); lastText=nowText(); $('upd').textContent='Updated '+lastText;
+    store.set('cache',{key,text:lastText,d});
+    if(quiet) window.scrollTo(0,y);
+  }catch(e){ console.error(e); show('Got the forecast but could not display it ('+((e&&e.message)||e)+').'); }
 }
+async function load(p,quiet){ await doLoad(p,quiet); schedule(); }
+/* the next background refresh is counted from the last load, and paused while the page is hidden */
+function schedule(){
+  clearTimeout(timer);
+  if(interval&&!document.hidden) timer=setTimeout(()=>{ if(place) load(place,true); },interval*60000);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){ clearTimeout(timer); return; }
+  if(interval&&place&&last&&Date.now()-last>=interval*60000) load(place,true); else schedule();
+});
 
 function render(p,d){
   const c=d.current, [label,icon]=wx(c.weather_code), D=d.daily, H=d.hourly;
@@ -269,12 +312,15 @@ document.querySelector('.tabs').addEventListener('keydown',e=>{
   tab(name); $('tab-'+name).focus();
 });
 tab(TABS.includes(store.get('tab'))?store.get('tab'):'hourly');
+$('auto').value=String(interval);
+$('auto').addEventListener('change',()=>{ interval=+$('auto').value; store.set('interval',interval); schedule(); });
 function unitLabel(){$('units').textContent=metric?'Switch to °F':'Switch to °C';}
 $('f').addEventListener('submit',e=>{e.preventDefault(); const v=$('q').value.trim(); if(v) search(v);});
 $('loc').addEventListener('click',locate);
 $('units').addEventListener('click',()=>{metric=!metric; store.set('metric',metric); unitLabel(); load(place||DEFAULT);});
 unitLabel();
 if(place&&!place.gps&&place.name!=='Your location') load(place); else locate();   /* a located place is refreshed from the device each time */
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 })();
 </script>
 </body>
