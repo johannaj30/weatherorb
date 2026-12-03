@@ -2,7 +2,7 @@
   "name": "Local Weather",
   "short_name": "Weather",
   "description": "Local forecast with hourly, 10-day and recent history views.",
-  "id": "./",
+  "id": "local-weather",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
