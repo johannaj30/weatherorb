@@ -18,7 +18,13 @@
 *{box-sizing:border-box}
 /* everything is sized in rem, and the root size follows the screen width, so the whole page scales up on a phone */
 html{font-size:clamp(17px,4.9vw,21px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
-@media(min-width:700px){html{font-size:18px}}
+@media(min-width:700px){
+  html{font-size:15px}
+  main{max-width:46rem}
+  .big{font-size:5.5rem}
+  .now{min-height:0}
+  .btn,input,.auto select,.tabs button{height:2.7rem}
+}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:1rem/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{max-width:40rem;margin:0 auto;padding:.9rem .9rem 3rem;display:grid;gap:.8rem}
 form{display:flex;gap:.5rem}
@@ -40,21 +46,25 @@ h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercas
 .stats div{background:var(--bg);border-radius:.8rem;padding:.65rem .9rem}
 .stats b{display:block;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .tabs{display:flex;gap:.25rem;padding:.25rem;margin:.8rem 0;background:var(--card);border:1px solid var(--line);border-radius:.9rem}
-.tabs button{flex:1;height:3rem;border:0;border-radius:.7rem;background:transparent;color:var(--mute);font-weight:600;font-size:1.05rem}
+.tabs button{flex:1;height:3rem;border:0;border-radius:.7rem;background:transparent;color:var(--mute);font-weight:600;font-size:.95rem}
 .tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
 .day{margin:1rem 0 .15rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .day:first-child{margin-top:0}
-.hr,.hh{display:grid;grid-template-columns:3.4rem 2.2rem 3.6rem 3.2rem 1fr;align-items:center;column-gap:.4rem}
+.hr,.hh{display:grid;grid-template-columns:2.8rem 2.8rem 2.4rem minmax(0,1fr) 2.8rem;align-items:center;column-gap:.3rem}
 .hh{padding-bottom:.35rem;border-bottom:1px solid var(--line);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .hh span:last-child,.hr > :nth-child(5){text-align:right}
 .hh + .day{margin-top:.5rem}
-.hr{padding:.65rem 0;border-top:1px solid var(--line);font-size:1.05rem}
+.hr{padding:.6rem 0;border-top:1px solid var(--line);font-size:.95rem}
 .day + .hr{border-top:0}
 .ic{font-size:1.6rem;line-height:1;text-align:center}
-.hr b{font-size:1.25rem}
-.hr .fl{color:var(--mute);font-size:1.05rem}
-.hr .sub{grid-column:3/-1;color:var(--mute);font-size:.85rem;line-height:1.25;margin-top:.1rem}
-.hr .pop{display:inline;font-size:1rem;font-weight:600}
+.hr b{font-size:1.2rem}
+.hr .fl{font-size:1rem;color:var(--mute)}
+.hr .cn{display:flex;align-items:center;gap:.35rem;min-width:0;line-height:1.15}
+.hr .cn .ic{font-size:1.35rem;flex:none}
+.hr .cn > span:last-child{min-width:0}
+.hr .t{display:block;font-size:.88rem}
+.hr .cn small{display:block;color:var(--mute);font-size:.78rem}
+.hr .pop{display:inline;font-size:.95rem;font-weight:600}
 .hr .pop.lo{color:var(--mute);font-weight:400}
 .m{color:var(--mute)}
 .d{display:grid;grid-template-columns:5.6rem 2.4rem 1fr;align-items:center;gap:.6rem;padding:.7rem 0;border-top:1px solid var(--line);font-size:1.05rem}
@@ -65,6 +75,17 @@ h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercas
 .track i{position:absolute;top:0;bottom:0;border-radius:.25rem;background:var(--bar)}
 .pop{display:block;font-size:.8rem;color:var(--accent)}
 .card h2:not(:first-child){margin-top:1.3rem}
+.placerow{display:flex;align-items:center;justify-content:center;gap:.3rem}
+.star{border:0;background:transparent;font-size:1.7rem;line-height:1;color:var(--accent);padding:.2rem .4rem;min-width:2.6rem;min-height:2.6rem}
+.fv{display:flex;align-items:stretch;gap:.4rem;margin-bottom:.5rem}
+.fvmain{flex:1;min-width:0;display:grid;grid-template-columns:2.4rem 1fr auto;align-items:center;gap:.6rem;text-align:left;padding:.7rem .8rem;border:1px solid var(--line);background:var(--bg);border-radius:.9rem}
+.fvtxt{min-width:0}
+.fvtxt b{display:block;font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fvtxt small{display:block;color:var(--mute);font-size:.85rem}
+.fvt{font-size:2rem;font-weight:300}
+.fvx{width:2.8rem;border:1px solid var(--line);background:var(--bg);border-radius:.9rem;color:var(--mute);font-size:1rem}
+.add{width:100%;margin-top:.3rem}
+.favnote{text-align:center;margin:.8rem 0 0;font-size:.85rem}
 .auto{display:inline-flex;align-items:center;gap:.5rem;margin:0 .4rem .7rem;font-size:.95rem}
 .auto select{height:3rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:.8rem;padding:0 .7rem;font:inherit}
 .foot{text-align:center;color:var(--mute);font-size:.9rem}
@@ -84,7 +105,7 @@ h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercas
   <div id="msg" class="msg">Loading the forecast&hellip;</div>
   <section id="view" hidden>
     <div class="card now">
-      <div class="place" id="place"></div>
+      <div class="placerow"><span class="place" id="place"></span><button type="button" class="star" id="star" aria-pressed="false" aria-label="Add to favorites">&#9734;</button></div>
       <div class="m" id="pnote" hidden></div>
       <div class="big"><span id="temp"></span><small id="unit"></small></div>
       <div class="cond" id="cond"></div>
@@ -99,10 +120,12 @@ h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercas
       <button type="button" role="tab" id="tab-hourly" data-tab="hourly" aria-selected="true" aria-controls="hourly">Hourly</button>
       <button type="button" role="tab" id="tab-daily" data-tab="daily" aria-selected="false" aria-controls="daily" tabindex="-1">10-day</button>
       <button type="button" role="tab" id="tab-history" data-tab="history" aria-selected="false" aria-controls="history" tabindex="-1">History</button>
+      <button type="button" role="tab" id="tab-favorites" data-tab="favorites" aria-selected="false" aria-controls="favorites" tabindex="-1">Favorites</button>
     </div>
     <div class="card" id="hourly" role="tabpanel" aria-labelledby="tab-hourly"></div>
     <div class="card" id="daily" role="tabpanel" aria-labelledby="tab-daily" hidden></div>
     <div class="card" id="history" role="tabpanel" aria-labelledby="tab-history" hidden></div>
+    <div class="card" id="favorites" role="tabpanel" aria-labelledby="tab-favorites" hidden></div>
   </section>
   <div class="foot">
     <p id="upd" role="status"></p>
@@ -190,11 +213,11 @@ async function load(p,quiet){ await doLoad(p,quiet); schedule(); }
 /* the next background refresh is counted from the last load, and paused while the page is hidden */
 function schedule(){
   clearTimeout(timer);
-  if(interval&&!document.hidden) timer=setTimeout(()=>{ if(place) load(place,true); },interval*60000);
+  if(interval&&!document.hidden) timer=setTimeout(()=>{ if(place) load(place,true); if(!$('favorites').hidden) loadFavs(); },interval*60000);
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){ clearTimeout(timer); return; }
-  if(interval&&place&&last&&Date.now()-last>=interval*60000) load(place,true); else schedule();
+  if(interval&&place&&last&&Date.now()-last>=interval*60000){ load(place,true); if(!$('favorites').hidden) loadFavs(); } else schedule();
 });
 
 function render(p,d){
@@ -202,6 +225,7 @@ function render(p,d){
   const today=c.time.slice(0,10), pu=metric?' mm':' in', wu=metric?' km/h':' mph';
   let t0=D.time.indexOf(today); if(t0<0) t0=0;
   const amt=v=>v>=0.005?(metric?v.toFixed(1):v.toFixed(2))+pu:'';
+  const amtN=v=>v>=0.005?(metric?v.toFixed(1):v.toFixed(2)):'';
   const rel=day=>D.time.indexOf(day)-t0;
   const stamp=day=>new Date(day+'T12:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
   $('place').textContent=p.name;
@@ -215,15 +239,15 @@ function render(p,d){
   let i=H.time.findIndex(x=>x.slice(0,13)>=c.time.slice(0,13)); if(i<0) i=0;
   const num=v=>v==null?'–':deg(v);
   const hrow=(k,now,past)=>{
-    const [lab,ic]=wx(H.weather_code[k]), pr=H.precipitation_probability[k], mm=amt(H.precipitation[k]||0);
+    const [lab,ic]=wx(H.weather_code[k]), pr=H.precipitation_probability[k], mm=amtN(H.precipitation[k]||0);
     const col=past?(mm?'<span class="pop">'+mm+'</span>':'<span class="m">–</span>')
       :(pr==null?'<span class="m">–</span>':'<span class="pop'+(pr>=20?'':' lo')+'">'+Math.round(pr)+'%</span>');
-    return '<div class="hr"><span>'+(now?'Now':hour(H.time[k]))+'</span><span class="ic">'+ic+'</span>'+
-      '<b>'+num(H.temperature_2m[k])+'</b><span class="fl">'+num((H.apparent_temperature||[])[k])+'</span>'+col+
-      '<small class="sub">'+esc(lab)+' · '+Math.round(H.wind_speed_10m[k])+wu+'</small></div>';
+    return '<div class="hr"><span>'+(now?'Now':hour(H.time[k]))+'</span><b>'+num(H.temperature_2m[k])+'</b>'+
+      '<span class="fl">'+num((H.apparent_temperature||[])[k])+'</span>'+
+      '<span class="cn"><span class="ic">'+ic+'</span><span><span class="t">'+esc(lab)+'</span><small>'+Math.round(H.wind_speed_10m[k])+wu+'</small></span></span>'+col+'</div>';
   };
   const hours=(from,to,past)=>{
-    let prev='', rows='<div class="hh"><span>Time</span><span></span><span>Temp</span><span>Feels</span><span>'+(past?'Rain':'Precip')+'</span></div>';
+    let prev='', rows='<div class="hh"><span>Time</span><span>Temp</span><span>Feels</span><span>Conditions</span><span>'+(past?'Rain':'Precip')+'</span></div>';
     for(let k=from;k<to&&k<H.time.length;k++){
       const day=H.time[k].slice(0,10), n=rel(day);
       if(day!==prev){
@@ -254,9 +278,10 @@ function render(p,d){
   if(t0>0){
     [lo,span]=range(0,t0); rows='';
     for(let k=0;k<t0;k++) rows+=drow(k,lo,span,true);
-    $('history').innerHTML='<h2>Daily summary</h2>'+rows+'<h2>Hour by hour</h2>'+hours(Math.max(0,i-48),i,true);
+    $('history').innerHTML='<h2>Daily summary</h2>'+rows+'<h2>Hour by hour <span class="m">· rain in '+(metric?'mm':'inches')+'</span></h2>'+hours(Math.max(0,i-48),i,true);
   }else $('history').innerHTML='<div class="msg">No history is available for this place.</div>';
   $('view').hidden=false;
+  updStar(); if(!$('favorites').hidden) renderFavs();
 }
 
 async function search(text){
@@ -312,11 +337,73 @@ function locate(){
     {timeout:8000,maximumAge:600000});
 }
 
-const TABS=['hourly','daily','history'];
+/* ---------- favorites: up to 5 saved places, remembered on this device ---------- */
+const MAXFAV=5;
+const favKey=f=>(+f.lat).toFixed(2)+','+(+f.lon).toFixed(2);
+let favs=(store.get('favs')||[]).filter(f=>f&&f.name&&isFinite(f.lat)&&isFinite(f.lon)).slice(0,MAXFAV);
+let favRows={}, favNote='', favLoaded=false, sayTimer=null;
+const saveFavs=()=>store.set('favs',favs);
+const isFav=p=>!!p&&favs.some(f=>favKey(f)===favKey(p));
+function say(text){ $('pnote').textContent=text; $('pnote').hidden=false; clearTimeout(sayTimer); sayTimer=setTimeout(()=>{$('pnote').hidden=true;},4500); }
+function updStar(){
+  const on=isFav(place), b=$('star');
+  b.textContent=on?'★':'☆'; b.setAttribute('aria-pressed',String(on)); b.setAttribute('aria-label',on?'Remove from favorites':'Add to favorites');
+}
+function toggleFav(p){
+  if(!p) return;
+  if(isFav(p)) favs=favs.filter(f=>favKey(f)!==favKey(p));
+  else if(favs.length>=MAXFAV){ say('You can save up to '+MAXFAV+' favorites. Remove one first.'); return; }
+  else favs.push({name:p.name,lat:p.lat,lon:p.lon});
+  saveFavs(); updStar(); renderFavs(); if(!$('favorites').hidden) loadFavs();
+}
+function renderFavs(){
+  let h='<h2>Favorites ('+favs.length+' of '+MAXFAV+')</h2>';
+  if(!favs.length) h+='<div class="msg" style="padding:1rem 0">No favorites yet. Search for a city (or tap 📍), then tap the ☆ beside its name.</div>';
+  favs.forEach((f,i)=>{
+    const r=favRows[favKey(f)], [lab,ic]=r?wx(r.code):['',''];
+    h+='<div class="fv"><button type="button" class="fvmain" data-act="open" data-i="'+i+'"><span class="ic">'+ic+'</span><span class="fvtxt"><b>'+esc(f.name)+'</b><small>'+
+      (r?esc(lab)+' · H '+deg(r.hi)+' L '+deg(r.lo)+' · feels '+deg(r.fl):(favLoaded?'No data':'Loading…'))+'</small></span><span class="fvt">'+(r?deg(r.t):'')+
+      '</span></button><button type="button" class="fvx" data-act="remove" data-i="'+i+'" aria-label="Remove '+esc(f.name)+' from favorites">✕</button></div>';
+  });
+  if(place&&!isFav(place)&&favs.length<MAXFAV) h+='<button type="button" class="btn add" data-act="add">☆ Add '+esc(place.name)+'</button>';
+  if(favNote) h+='<p class="m favnote">'+esc(favNote)+'</p>';
+  $('favorites').innerHTML=h;
+}
+async function loadFavs(){
+  const list=favs.slice();
+  if(!list.length){ favRows={}; favNote=''; renderFavs(); return; }
+  const u=new URL('https://api.open-meteo.com/v1/forecast');
+  u.search=new URLSearchParams({
+    latitude:list.map(f=>f.lat).join(','),longitude:list.map(f=>f.lon).join(','),timezone:'auto',forecast_days:1,
+    temperature_unit:metric?'celsius':'fahrenheit',current:'temperature_2m,apparent_temperature,weather_code',daily:'temperature_2m_max,temperature_2m_min'
+  });
+  try{
+    const r=await fetch(u); if(!r.ok) throw new Error('the weather service answered '+r.status);
+    const arr=[].concat(await r.json()), rows={};
+    list.forEach((f,i)=>{const d=arr[i]; if(d&&d.current&&d.daily) rows[favKey(f)]={t:d.current.temperature_2m,fl:d.current.apparent_temperature,code:d.current.weather_code,hi:d.daily.temperature_2m_max[0],lo:d.daily.temperature_2m_min[0]};});
+    favRows=rows; favNote='Updated '+nowText(); store.set('favdata',{metric,rows});
+  }catch(e){
+    console.error(e);
+    const c=store.get('favdata');
+    if(c&&c.metric===metric&&c.rows){ favRows=c.rows; favNote='No connection. Showing the last saved conditions.'; }
+    else favNote='Could not load conditions ('+((e&&e.message)||e)+').';
+  }
+  favLoaded=true; renderFavs();
+}
+$('star').addEventListener('click',()=>toggleFav(place));
+$('favorites').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]'); if(!b) return;
+  const act=b.dataset.act, f=favs[+b.dataset.i];
+  if(act==='add') toggleFav(place);
+  else if(act==='remove'&&f){ favs=favs.filter(x=>x!==f); saveFavs(); updStar(); renderFavs(); }
+  else if(act==='open'&&f){ tab('hourly'); load({name:f.name,lat:f.lat,lon:f.lon}); window.scrollTo(0,0); }
+});
+const TABS=['hourly','daily','history','favorites'];
 function tab(name){
   for(const b of document.querySelectorAll('.tabs button')){const on=b.dataset.tab===name; b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1;}
   for(const t of TABS) $(t).hidden=t!==name;
   store.set('tab',name);
+  if(name==='favorites'){ renderFavs(); loadFavs(); }
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) tab(b.dataset.tab);});
 document.querySelector('.tabs').addEventListener('keydown',e=>{
@@ -330,7 +417,7 @@ $('auto').addEventListener('change',()=>{ interval=+$('auto').value; store.set('
 function unitLabel(){$('units').textContent=metric?'Switch to °F':'Switch to °C';}
 $('f').addEventListener('submit',e=>{e.preventDefault(); const v=$('q').value.trim(); if(v) search(v);});
 $('loc').addEventListener('click',locate);
-$('units').addEventListener('click',()=>{metric=!metric; store.set('metric',metric); unitLabel(); load(place||DEFAULT);});
+$('units').addEventListener('click',()=>{metric=!metric; store.set('metric',metric); unitLabel(); load(place||DEFAULT); if(!$('favorites').hidden) loadFavs();});
 unitLabel();
 if(place&&!place.gps&&place.name!=='Your location') load(place); else locate();   /* a located place is refreshed from the device each time */
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
