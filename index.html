@@ -20,7 +20,7 @@
 html{font-size:clamp(17px,4.9vw,21px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:1rem/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:40rem;margin:0 auto;padding:.9rem .6rem 3rem;display:grid;gap:.8rem}
+main{max-width:40rem;margin:0 auto;padding:2.4rem .6rem 3rem;display:grid;gap:.8rem}
 form{display:flex;gap:.5rem}
 input{flex:1;min-width:0;height:3.8rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:1rem;padding:0 1.1rem;font:inherit;font-size:1.25rem}
 button{font:inherit;color:var(--ink);cursor:pointer}
@@ -41,8 +41,12 @@ h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercas
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-top:1.2rem;text-align:left;font-size:1.1rem}
 .stats div{background:var(--bg);border-radius:.8rem;padding:.65rem .9rem}
 .stats b{display:block;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.stats .v{font-size:1.75rem;font-weight:600;line-height:1.15}
-.stats .u{font-size:.85rem;color:var(--mute);font-weight:400}
+.stats .v{font-size:2.8rem;font-weight:600;line-height:1.1}
+.stats .u{font-size:1rem;color:var(--mute);font-weight:400}
+.stats .wide{grid-column:1/-1}
+.stats .sun .v{font-size:2.3rem}
+.sunrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1.4rem}
+.sunrow > span{white-space:nowrap}
 .tabs{display:flex;gap:.25rem;padding:.3rem;margin:.8rem 0;background:var(--card);border:1px solid var(--line);border-radius:1.1rem}
 .tabs button{flex:1;min-width:0;padding:0 .1rem;height:3.8rem;border:0;border-radius:.85rem;background:transparent;color:var(--mute);font-weight:600;font-size:1rem}
 .tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
@@ -62,7 +66,7 @@ h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercas
 .hr b{font-size:2.1rem;font-weight:600;line-height:1}
 .hr .fl{font-size:1.45rem;line-height:1;color:var(--mute)}
 .hr .cn{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;min-width:0;line-height:1.05}
-.hr .cn .ic{font-size:1.5rem}
+.hr .cn .ic{font-size:2.6rem}
 .hr .t{font-size:.7rem;color:var(--mute);overflow-wrap:anywhere}
 .hr .wd .n{display:block;font-size:1.45rem;font-weight:600;line-height:1}
 .hr .wd small{display:block;color:var(--mute);font-size:.68rem}
@@ -97,7 +101,7 @@ h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercas
 [hidden]{display:none!important}
 @media(min-width:700px){
   html{font-size:15px}
-  main{max-width:46rem;padding:.9rem .9rem 3rem}
+  main{max-width:46rem;padding:1.4rem .9rem 3rem}
   .card{padding:1.1rem}
   #hourly,#daily,#history,#favorites{padding:1.1rem}
   .big{font-size:5.5rem}
@@ -132,8 +136,8 @@ h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercas
       <div class="stats">
         <div><b>Feels like</b><span id="feels"></span></div>
         <div><b>Humidity</b><span id="hum"></span></div>
-        <div><b>Wind</b><span id="wind"></span></div>
-        <div><b>Sunrise / sunset</b><span id="sun"></span></div>
+        <div class="wide"><b>Wind</b><span id="wind"></span></div>
+        <div class="wide sun"><b>Sunrise / sunset</b><span id="sun"></span></div>
       </div>
     </div>
     <div class="tabs" role="tablist" aria-label="Forecast">
@@ -289,7 +293,7 @@ function render(p,d){
   $('feels').innerHTML=big(deg(c.apparent_temperature));
   $('hum').innerHTML=big(Math.round(c.relative_humidity_2m),'%');
   $('wind').innerHTML=big(Math.round(c.wind_speed_10m),wu+' '+dirOf(c.wind_direction_10m));
-  $('sun').innerHTML=tm(D.sunrise[t0])+'<br>'+tm(D.sunset[t0]);
+  $('sun').innerHTML='<span class="sunrow"><span><span class="u">↑ </span>'+tm(D.sunrise[t0])+'</span><span><span class="u">↓ </span>'+tm(D.sunset[t0])+'</span></span>';
 
   let i=H.time.findIndex(x=>x.slice(0,13)>=c.time.slice(0,13)); if(i<0) i=0;
   const num=v=>v==null?'–':deg(v);
