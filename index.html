@@ -38,18 +38,18 @@ h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercas
 .big{font-size:clamp(5.5rem,31vw,9.5rem);font-weight:300;line-height:1.05;margin:.3rem 0}
 .big small{font-size:1.8rem;color:var(--mute);margin-left:.25rem}
 .cond{font-size:1.4rem}
-.stats{display:grid;gap:.6rem;margin-top:1.2rem;text-align:left;font-size:1.1rem}
-.srow{display:flex;gap:.6rem}
-.srow > div{flex:1 1 0;min-width:0}
-.srow > .wind{flex:1 1 0}
-.srow > .sun{flex:1.4 1 0;container-type:inline-size}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin-top:1.2rem;text-align:left;font-size:1.1rem}
+.srow{display:contents}
+.srow > div{min-width:0}
+.srow > .wind{min-width:0}
+.srow > .sun{container-type:inline-size}
 .srow > div{background:var(--bg);border-radius:.8rem;padding:.65rem .75rem}
 .stats b{display:block;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .stats .v{font-size:2.8rem;font-weight:600;line-height:1.1}
 .stats .u{font-size:1rem;color:var(--mute);font-weight:400}
 .stats .wind .u{display:block}
 .stats .sun .v{font-size:2.2rem}
-@supports (width:1cqw){.stats .sun .v{font-size:min(2.6rem,21cqw)}}
+@supports (width:1cqw){.stats .sun .v{font-size:min(2.6rem,17cqw)}}
 .sunrow{display:flex;flex-wrap:wrap;justify-content:space-around;gap:.2rem .8rem}
 .sunrow .tg .v,.sunrow .tg .u{display:block}
 
@@ -68,7 +68,7 @@ h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercas
 .ic{font-size:1.8rem;line-height:1;text-align:center}
 .wi{display:inline-block;width:1em;height:1em;vertical-align:middle}
 .cond .wi{width:1.7em;height:1.7em;vertical-align:-.45em}
-.hr .tm{font-size:1.05rem}
+.hr .tm{font-size:.95rem}
 .hr b{font-size:2.1rem;font-weight:600;line-height:1}
 .hr .fl{font-size:1.45rem;line-height:1;color:var(--mute)}
 .hr .cn{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;min-width:0;line-height:1.05}
@@ -228,14 +228,14 @@ function weatherIcon(code){
 const wx=c=>[(CODES[c]||['Unknown'])[0],weatherIcon(c)];
 const deg=n=>Math.round(n)+'°';
 const dirOf=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
-const clock=iso=>new Date(iso).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
-const hour=iso=>new Date(iso).toLocaleTimeString([], {hour:'numeric'});
+const clock=iso=>String(iso).slice(11,16);   /* 24-hour, e.g. 07:00 */
+const hour=clock;
 
 function show(text){$('msg').textContent=text; $('msg').hidden=!text; if(text) $('view').hidden=true;}
 
 let last=0, lastText='', timer=null, interval=store.get('interval');
 if(![0,1,5,10,15,30].includes(interval)) interval=5;
-const nowText=()=>new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+const nowText=()=>new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 /* quiet = a background refresh: keep what is on screen, do not flash the loading message */
 async function doLoad(p,quiet){
   place=p; store.set('place',p);
@@ -304,8 +304,8 @@ function render(p,d){
   $('feels').innerHTML=big(deg(c.apparent_temperature));
   $('hum').innerHTML=big(Math.round(c.relative_humidity_2m),'%');
   $('wind').innerHTML=big(Math.round(c.wind_speed_10m),(wu+' '+dirOf(c.wind_direction_10m)).trim());
-  const tg=(arrow,iso)=>{const [a,b]=clock(iso).split(/\s+/); return '<span class="tg"><span class="v">'+esc(a)+'</span><span class="u">'+arrow+' '+esc(b||'')+'</span></span>';};
-  $('sun').innerHTML='<span class="sunrow">'+tg('↑',D.sunrise[t0])+tg('↓',D.sunset[t0])+'</span>';
+  const tg=(label,iso)=>'<span class="tg"><span class="v">'+esc(clock(iso))+'</span><span class="u">'+label+'</span></span>';
+  $('sun').innerHTML='<span class="sunrow">'+tg('↑ rise',D.sunrise[t0])+tg('↓ set',D.sunset[t0])+'</span>';
 
   let i=H.time.findIndex(x=>x.slice(0,13)>=c.time.slice(0,13)); if(i<0) i=0;
   const num=v=>v==null?'–':deg(v);
