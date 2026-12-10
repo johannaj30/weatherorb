@@ -31,7 +31,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 #loc{font-size:1.5rem;padding:0;width:3.6rem}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:1.1rem;padding:1.1rem}
-#hourly,#daily,#history,#favorites{padding:1rem .7rem}
+#hourly,#daily,#history,#favorites,#sunyear,#avg{padding:1rem .7rem}
 h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 #hits{display:grid;gap:.4rem}
 #hits button{text-align:left;padding:.75rem .95rem;border:1px solid var(--line);background:var(--card);border-radius:.7rem}
@@ -55,9 +55,9 @@ h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercas
 .sunrow{display:flex;flex-wrap:wrap;justify-content:space-around;gap:.2rem .8rem}
 .sunrow .tg .v,.sunrow .tg .u{display:block}
 
-.tabs{display:flex;gap:.25rem;padding:.3rem;margin:.8rem 0;background:var(--card);border:1px solid var(--line);border-radius:1.1rem}
-.tabs button{flex:1;min-width:0;padding:0 .1rem;height:3.8rem;border:0;border-radius:.85rem;background:transparent;color:var(--mute);font-weight:600;font-size:1rem}
-.tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.8rem 0}
+.tabs button{min-width:0;padding:0 .3rem;height:3.6rem;border:1px solid var(--line);border-radius:.9rem;background:var(--card);color:var(--ink);font-weight:600;font-size:1.05rem;line-height:1.1}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:transparent}
 .day{margin:1rem 0 .15rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .day:first-child{margin-top:0}
 .hr,.hh{display:grid;grid-template-columns:2.7rem 3.5rem 2.5rem minmax(0,1fr) 2.1rem 3.1rem;align-items:center;column-gap:.15rem}
@@ -101,7 +101,26 @@ h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercas
 .fvx{width:2.4rem;border:1px solid var(--line);background:var(--bg);border-radius:.9rem;color:var(--mute);font-size:1rem}
 .add{width:100%;margin-top:.3rem}
 .favnote{text-align:center;margin:.8rem 0 0;font-size:.85rem}
-.auto{display:inline-flex;align-items:center;gap:.5rem;margin:0 .4rem .7rem;font-size:.95rem}
+.sunlegend{display:flex;gap:1rem;font-size:.9rem;color:var(--mute);margin:.2rem 0 .4rem}
+.sunlegend i{display:inline-block;width:1.4rem;height:.25rem;border-radius:.2rem;vertical-align:middle;margin-right:.35rem}
+.sunchart{width:100%;height:auto;display:block}
+.sunchart .gl{stroke:var(--line);stroke-width:1}
+.sunchart .ln{fill:none;stroke-width:2.2;stroke-linejoin:round}
+.sunchart .nw{stroke:var(--accent);stroke-width:1.4;stroke-dasharray:3 3}
+.sunchart text{fill:var(--mute);font-size:10.5px}
+.sunlist{position:relative;max-height:26rem;overflow:auto;margin-top:.8rem;border-top:1px solid var(--line)}
+.sr{display:grid;grid-template-columns:4.4rem 1fr 1fr 1fr;gap:.3rem;padding:.55rem .4rem;border-top:1px solid var(--line);font-size:1.05rem;font-variant-numeric:tabular-nums}
+.sr.head{position:sticky;top:0;z-index:1;background:var(--card);border-top:0;border-bottom:1px solid var(--line);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.sr.today{background:color-mix(in srgb,var(--accent) 16%,var(--card));font-weight:700}
+.sm{padding:.7rem .4rem .25rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);background:var(--card)}
+.avggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.ab{background:var(--bg);border-radius:.8rem;padding:.65rem .75rem;min-width:0}
+.ab b{display:block;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.ab .v{display:block;font-size:2.4rem;font-weight:600;line-height:1.15}
+.ab .v2{display:block;font-size:1.7rem;font-weight:600;line-height:1.25}
+.ab .u{font-size:.95rem;color:var(--mute);font-weight:400}
+.ab > .u{display:block;margin-top:.15rem}
+.auto{display:inline-flex
 .auto select{height:3rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:.8rem;padding:0 .7rem;font:inherit}
 .foot{text-align:center;color:var(--mute);font-size:.9rem}
 .foot a{color:inherit}
@@ -111,7 +130,7 @@ h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercas
   html{font-size:15px}
   main{max-width:46rem;padding:.9rem .9rem 3rem}
   .card{padding:1.1rem}
-  #hourly,#daily,#history,#favorites{padding:1.1rem}
+  #hourly,#daily,#history,#favorites,#sunyear,#avg{padding:1.1rem}
   .big{font-size:5.5rem}
   .now{min-height:0}
   .btn,input,.tabs button{height:3.2rem}
@@ -159,11 +178,15 @@ h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercas
       <button type="button" role="tab" id="tab-daily" data-tab="daily" aria-selected="false" aria-controls="daily" tabindex="-1">10-day</button>
       <button type="button" role="tab" id="tab-history" data-tab="history" aria-selected="false" aria-controls="history" tabindex="-1">History</button>
       <button type="button" role="tab" id="tab-favorites" data-tab="favorites" aria-selected="false" aria-controls="favorites" tabindex="-1">Favorites</button>
+      <button type="button" role="tab" id="tab-sunyear" data-tab="sunyear" aria-selected="false" aria-controls="sunyear" tabindex="-1">Sun Rise and Set</button>
+      <button type="button" role="tab" id="tab-avg" data-tab="avg" aria-selected="false" aria-controls="avg" tabindex="-1">Avg</button>
     </div>
     <div class="card" id="hourly" role="tabpanel" aria-labelledby="tab-hourly"></div>
     <div class="card" id="daily" role="tabpanel" aria-labelledby="tab-daily" hidden></div>
     <div class="card" id="history" role="tabpanel" aria-labelledby="tab-history" hidden></div>
     <div class="card" id="favorites" role="tabpanel" aria-labelledby="tab-favorites" hidden></div>
+    <div class="card" id="sunyear" role="tabpanel" aria-labelledby="tab-sunyear" hidden></div>
+    <div class="card" id="avg" role="tabpanel" aria-labelledby="tab-avg" hidden></div>
   </section>
   <div class="foot">
     <p id="upd" role="status"></p>
@@ -295,6 +318,7 @@ function render(p,d){
   const c=d.current, [label,icon]=wx(c.weather_code), D=d.daily, H=d.hourly;
   const today=c.time.slice(0,10), pu=metric?' mm':' in', wu=metric?' km/h':' mph';
   let t0=D.time.indexOf(today); if(t0<0) t0=0;
+  lastToday=today; lastTZ=d.timezone||lastTZ;
   const amt=v=>v>=0.005?(metric?v.toFixed(1):v.toFixed(2))+pu:'';
   const amtN=v=>v>=0.005?(metric?v.toFixed(1):v.toFixed(2)):'';
   const rel=day=>D.time.indexOf(day)-t0;
@@ -357,6 +381,8 @@ function render(p,d){
   }else $('history').innerHTML='<div class="msg">No history is available for this place.</div>';
   $('view').hidden=false;
   updStar(); if(!$('favorites').hidden) renderFavs();
+  if(!$('sunyear').hidden) renderSun();
+  if(!$('avg').hidden) loadAvg();
 }
 
 async function search(text){
@@ -473,12 +499,115 @@ $('favorites').addEventListener('click',e=>{
   else if(act==='remove'&&f){ favs=favs.filter(x=>x!==f); saveFavs(); updStar(); renderFavs(); }
   else if(act==='open'&&f){ tab('hourly'); load({name:f.name,lat:f.lat,lon:f.lon}); window.scrollTo(0,0); }
 });
-const TABS=['hourly','daily','history','favorites'];
+/* ---------- Sun Rise and Set: every day of the year, calculated here so it also works offline ---------- */
+let lastToday='', lastTZ='';
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function sunTimes(y,m,d,lat,lon){
+  /* standard solar-position formulas (as in SunCalc); good to about a minute */
+  const rad=Math.PI/180, DAY=864e5, J1970=2440588, J2000=2451545, J0=0.0009;
+  const date=new Date(Date.UTC(y,m,d,12)-lon/15*3600000);          /* this day's local solar noon */
+  const days=date.valueOf()/DAY-0.5+J1970-J2000, lw=rad*-lon, phi=rad*lat, e=rad*23.4397;
+  const n=Math.round(days-J0-lw/(2*Math.PI)), ds=J0+lw/(2*Math.PI)+n;
+  const M=rad*(357.5291+0.98560028*ds);
+  const L=M+rad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M))+rad*102.9372+Math.PI;
+  const dec=Math.asin(Math.sin(e)*Math.sin(L));
+  const noon=J2000+ds+0.0053*Math.sin(M)-0.0069*Math.sin(2*L);
+  const cw=(Math.sin(-0.833*rad)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec));
+  if(cw>1) return {state:'dark'};          /* the sun stays down all day */
+  if(cw<-1) return {state:'light'};        /* the sun stays up all day */
+  const w=Math.acos(cw), set=J2000+(J0+(w+lw)/(2*Math.PI)+n)+0.0053*Math.sin(M)-0.0069*Math.sin(2*L), rise=noon-(set-noon);
+  const toDate=j=>new Date((j+0.5-J1970)*DAY);
+  return {state:'ok',rise:toDate(rise),set:toDate(set)};
+}
+let sunKey='';
+function renderSun(){
+  const p=place; if(!p) return;
+  const k=favKey(p)+'|'+lastToday+'|'+lastTZ;   /* a background refresh must not rebuild the list and reset your scrolling */
+  if(k===sunKey&&$('sunyear').innerHTML) return;
+  sunKey=k;
+  const tz=lastTZ||Intl.DateTimeFormat().resolvedOptions().timeZone;
+  let f; try{ f=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}); }
+  catch(e){ f=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}); }
+  const y=+(lastToday||new Date().toISOString()).slice(0,4), N=(y%4===0&&(y%100!==0||y%400===0))?366:365;
+  const hm=dt=>f.format(new Date(dt.getTime()+30000)), mins=t=>{const a=t.split(':'); return +a[0]*60+ +a[1];};
+  const rows=[], R=[], S=[]; let prevM=-1, list='<div class="sr head"><span>Date</span><span>Sunrise</span><span>Sunset</span><span>Day</span></div>', todayIdx=-1;
+  for(let i=0;i<N;i++){
+    const dt=new Date(Date.UTC(y,0,1+i)), m=dt.getUTCMonth(), dd=dt.getUTCDate(), key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+    const t=sunTimes(y,m,dd,p.lat,p.lon); let a='–', b='–', len='–';
+    if(t.state==='ok'){
+      a=hm(t.rise); b=hm(t.set); R.push(mins(a)); S.push(mins(b));
+      const L=Math.round((t.set-t.rise)/60000); len=Math.floor(L/60)+'h '+String(L%60).padStart(2,'0')+'m';
+    }else{ R.push(null); S.push(null); len=t.state==='light'?'sun up all day':'sun down all day'; }
+    if(key===lastToday) todayIdx=i;
+    if(m!==prevM){ prevM=m; list+='<div class="sm">'+MON[m]+'</div>'; }
+    list+='<div class="sr'+(key===lastToday?' today':'')+'"><span>'+MON[m].slice(0,3)+' '+dd+'</span><span>'+a+'</span><span>'+b+'</span><span>'+len+'</span></div>';
+  }
+  /* chart: sunrise and sunset time of day through the year */
+  let chart='';
+  const valid=R.concat(S).filter(v=>v!=null);
+  if(valid.length){
+    const W=360,H=170,Lm=38,Rm=8,Tm=8,Bm=22, lo=Math.floor(Math.min(...valid)/120)*120, hi=Math.ceil(Math.max(...valid)/120)*120||lo+120;
+    const X=i=>Lm+(W-Lm-Rm)*i/(N-1), Y=v=>Tm+(H-Tm-Bm)*(1-(v-lo)/(hi-lo));
+    const path=arr=>{let d='',pen=false; arr.forEach((v,i)=>{ if(v==null){pen=false;return;} d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1); pen=true; }); return d;};
+    let g='';
+    for(let v=lo;v<=hi;v+=120) g+='<line class="gl" x1="'+Lm+'" x2="'+(W-Rm)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'"/><text x="'+(Lm-4)+'" y="'+(Y(v)+3.5).toFixed(1)+'" text-anchor="end">'+String(v/60).padStart(2,'0')+':00</text>';
+    let acc=0; 'JFMAMJJASOND'.split('').forEach((ch,m)=>{ const days=new Date(Date.UTC(y,m+1,0)).getUTCDate(); g+='<text x="'+(X(acc+days/2)).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle">'+ch+'</text>'; acc+=days; });
+    if(todayIdx>=0) g+='<line class="nw" x1="'+X(todayIdx).toFixed(1)+'" x2="'+X(todayIdx).toFixed(1)+'" y1="'+Tm+'" y2="'+(H-Bm)+'"/>';
+    chart='<div class="sunlegend"><span><i style="background:#f0a73a"></i>Sunrise</span><span><i style="background:#e0603a"></i>Sunset</span><span><i style="background:var(--accent)"></i>Today</span></div>'+
+      '<svg class="sunchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Sunrise and sunset times through the year">'+g+
+      '<path class="ln" stroke="#f0a73a" d="'+path(R)+'"/><path class="ln" stroke="#e0603a" d="'+path(S)+'"/></svg>';
+  }
+  $('sunyear').innerHTML='<h2>Sunrise and sunset · '+esc(p.name)+' · '+y+'</h2>'+chart+'<div class="sunlist" id="sunlist">'+list+'</div>'+
+    '<p class="m favnote">Calculated from this place’s position, in its local time ('+esc(tz.replace(/_/g,' '))+', 24-hour), with daylight saving included. Accurate to within a few minutes, so it can differ slightly from the sunrise shown at the top.</p>';
+  const box=$('sunlist'), td=box.querySelector('.today');
+  if(td) box.scrollTop=Math.max(0,td.offsetTop-box.clientHeight/2+td.offsetHeight/2);
+}
+
+/* ---------- Avg: what today's date is usually like here, from 30 years of daily records ---------- */
+const AVGYEARS=30;
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+function renderAvg(p,st,md){
+  const label=MON[+md.slice(0,2)-1].slice(0,3)+' '+(+md.slice(3)), unit=metric?' mm':' in';
+  const pm=v=>v<0.005?'0':(metric?v.toFixed(1):v.toFixed(2));
+  $('avg').innerHTML='<h2>Typical for '+label+' · '+esc(p.name)+'</h2><div class="avggrid">'+
+    '<div class="ab"><b>Avg temperature</b><span class="v">'+deg(st.mean)+'</span><span class="u">high '+deg(st.hi)+' · low '+deg(st.lo)+'</span></div>'+
+    '<div class="ab"><b>Temp range</b><span class="v2"><span class="u">warmest </span>'+deg(st.recHi)+'</span><span class="v2"><span class="u">coldest </span>'+deg(st.recLo)+'</span></div>'+
+    '<div class="ab"><b>Avg precipitation</b><span class="v">'+pm(st.pAvg)+'<span class="u">'+unit+'</span></span><span class="u">some in '+Math.round(st.wet*100)+'% of years</span></div>'+
+    '<div class="ab"><b>Precip range</b><span class="v2"><span class="u">most </span>'+pm(st.pMax)+'<span class="u">'+unit+'</span></span><span class="v2"><span class="u">least </span>'+pm(st.pMin)+'<span class="u">'+unit+'</span></span></div></div>'+
+    '<p class="m favnote">Based on '+st.n+' years of daily records ('+st.y0+'–'+st.y1+') for this spot. Rain and melted snow are combined.</p>';
+}
+async function loadAvg(){
+  const p=place; if(!p) return;
+  const today=lastToday||new Date().toISOString().slice(0,10), md=today.slice(5), y1=+today.slice(0,4)-1, y0=y1-AVGYEARS+1;
+  const key=favKey(p)+'|'+md+'|'+(metric?'c':'f')+'|'+y1, c=store.get('avg');
+  if(c&&c.key===key&&c.st){ renderAvg(p,c.st,md); return; }
+  $('avg').innerHTML='<h2>Typical for this date</h2><div class="msg">Loading '+AVGYEARS+' years of records…</div>';
+  const u=new URL('https://archive-api.open-meteo.com/v1/archive');
+  u.search=new URLSearchParams({latitude:p.lat,longitude:p.lon,start_date:y0+'-01-01',end_date:y1+'-12-31',timezone:'auto',
+    daily:'temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum',
+    temperature_unit:metric?'celsius':'fahrenheit',precipitation_unit:metric?'mm':'inch'});
+  try{
+    const r=await fetch(u); if(!r.ok) throw new Error('the weather service answered '+r.status);
+    const D=(await r.json()).daily, pick=k=>D.time.map((t,i)=>t.slice(5)===md?D[k][i]:null).filter(v=>v!=null);
+    const hi=pick('temperature_2m_max'), lo=pick('temperature_2m_min'), me=pick('temperature_2m_mean'), pr=pick('precipitation_sum');
+    if(!me.length) throw new Error('no records for this date');
+    const st={n:me.length,y0,y1,mean:mean(me),hi:mean(hi),lo:mean(lo),recHi:Math.max(...hi),recLo:Math.min(...lo),
+      pAvg:mean(pr),pMin:pr.length?Math.min(...pr):0,pMax:pr.length?Math.max(...pr):0,wet:pr.length?pr.filter(v=>v>=(metric?0.2:0.01)).length/pr.length:0};
+    store.set('avg',{key,st});
+    if(place===p&&!$('avg').hidden) renderAvg(p,st,md);
+  }catch(e){
+    console.error(e);
+    if(place===p&&!$('avg').hidden) $('avg').innerHTML='<h2>Typical for this date</h2><div class="msg">Could not load the records ('+esc((e&&e.message)||e)+').</div>';
+  }
+}
+const TABS=['hourly','daily','history','favorites','sunyear','avg'];
 function tab(name){
   for(const b of document.querySelectorAll('.tabs button')){const on=b.dataset.tab===name; b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1;}
   for(const t of TABS) $(t).hidden=t!==name;
   store.set('tab',name);
   if(name==='favorites'){ renderFavs(); loadFavs(); }
+  if(name==='sunyear') renderSun();
+  if(name==='avg') loadAvg();
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) tab(b.dataset.tab);});
 document.querySelector('.tabs').addEventListener('keydown',e=>{
